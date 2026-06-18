@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>여행 기록 보관소 — 이충은</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680;9..144,840&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101A30;
+    --ink-2:#16213C;
+    --paper:#FBF5E9;
+    --paper-2:#F3ECDC;
+    --gold:#D6A24A;
+    --gold-deep:#B0793B;
+    --stamp-biz:#B23A2E;
+    --stamp-trip:#2E6F5E;
+    --muted:#9AA6C2;
+    --hair:rgba(255,255,255,0.10);
+    --hair-paper:rgba(16,26,48,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:#E9ECF5;
+    font-family:'Public Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold);color:var(--ink);}
+
+  a{color:inherit;}
+
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:56px 0 30px;
+    overflow:hidden;
+    border-bottom:1px solid var(--hair);
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:-40% -10% auto -10%;
+    height:420px;
+    background:radial-gradient(circle at 18% 30%, rgba(214,162,74,0.18), transparent 60%),
+               radial-gradient(circle at 85% 10%, rgba(46,111,94,0.16), transparent 55%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:"✈";font-size:13px;}
+  h1.title{
+    font-family:'Fraunces',serif;
+    font-weight:680;
+    font-size:clamp(34px,7vw,54px);
+    line-height:1.05;
+    letter-spacing:-0.01em;
+    margin:14px 0 6px;
+  }
+  h1.title em{
+    font-style:italic;
+    color:var(--gold);
+    font-weight:560;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:15px;
+    max-width:520px;
+    line-height:1.6;
+    margin-bottom:28px;
+  }
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--hair);
+    border-radius:14px;
+    overflow:hidden;
+    background:rgba(255,255,255,0.02);
+  }
+  .stat{
+    padding:16px 10px;
+    text-align:center;
+    border-right:1px dashed var(--hair);
+  }
+  .stat:last-child{border-right:none;}
+  .stat .n{
+    font-family:'Fraunces',serif;
+    font-weight:680;
+    font-size:26px;
+    color:var(--gold);
+    display:block;
+  }
+  .stat .l{
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:.04em;
+    margin-top:2px;
+  }
+  @media (max-width:520px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .stat:nth-child(2){border-right:none;}
+  }
+
+  .plat-tag{
+    display:inline-block;
+    margin-left:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    letter-spacing:.04em;
+    border-radius:5px;
+    padding:1px 5px;
+    vertical-align:middle;
+    border:1px solid currentColor;
+  }
+  .plat-tag.priceline{color:#1F5FA8;}
+  .plat-tag.hotwire{color:#C1561B;}
+
+  /* ---------- CONTROLS ---------- */
+  .controls{
+    position:sticky; top:0; z-index:5;
+    background:linear-gradient(var(--ink) 78%, transparent);
+    padding:16px 0 12px;
+  }
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.04em;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid var(--hair);
+    background:rgba(255,255,255,0.03);
+    color:var(--muted);
+    cursor:pointer;
+    user-select:none;
+    transition:.15s ease;
+    white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--gold);color:#fff;}
+  .chip.active{
+    background:var(--gold);
+    color:var(--ink);
+    border-color:var(--gold);
+    font-weight:600;
+  }
+  .search{
+    flex:1;
+    min-width:140px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--hair);
+    border-radius:999px;
+    padding:7px 14px;
+    color:#fff;
+    font-family:'Public Sans',sans-serif;
+    font-size:13px;
+    outline:none;
+  }
+  .search::placeholder{color:var(--muted);}
+  .search:focus{border-color:var(--gold);}
+
+  .years{
+    display:flex; gap:6px; overflow-x:auto; margin-top:10px;
+    padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .years::-webkit-scrollbar{display:none;}
+  .yearjump{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    border:1px solid var(--hair);
+    padding:4px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    flex:0 0 auto;
+  }
+  .yearjump:hover{color:var(--gold);border-color:var(--gold);}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{padding:18px 0 80px;}
+  .yearhead{
+    display:flex; align-items:baseline; gap:14px;
+    margin:38px 0 16px;
+  }
+  .yearhead .yn{
+    font-family:'Fraunces',serif;
+    font-weight:680;
+    font-size:34px;
+    color:var(--gold);
+  }
+  .yearhead .yc{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .yearhead .line{flex:1; height:1px; background:var(--hair);}
+
+  .card{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:14px;
+    margin-bottom:16px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.28);
+    overflow:hidden;
+  }
+  .card-top{
+    position:relative;
+    display:grid;
+    grid-template-columns:120px 1px 1fr;
+    cursor:pointer;
+  }
+  .card-top:hover .body{background:rgba(214,162,74,0.06);}
+  .card .punch{
+    position:absolute; left:120px; top:-9px;
+    width:18px; height:18px; border-radius:50%;
+    background:var(--ink);
+    transform:translateX(-50%);
+  }
+  .card .punch.bottom{top:auto; bottom:-9px;}
+  .stub{
+    padding:18px 14px;
+    display:flex; flex-direction:column; justify-content:center; gap:6px;
+    background:var(--paper-2);
+  }
+  .stub .code{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:.02em;
+  }
+  .stub .date{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:#5b5f6e;
+    line-height:1.4;
+  }
+  .perf{
+    background:repeating-linear-gradient(to bottom, var(--hair-paper) 0 6px, transparent 6px 12px);
+  }
+  .body{
+    padding:16px 18px 16px 20px;
+    position:relative;
+    transition:background .15s ease;
+  }
+  .body .place{
+    display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+    margin-bottom:4px;
+  }
+  .body .city{
+    font-family:'Fraunces',serif;
+    font-weight:680;
+    font-size:19px;
+  }
+  .body .country{
+    font-size:12px;
+    color:#6b6f80;
+  }
+  .body .title2{
+    font-size:13.5px;
+    color:#3b3f52;
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  .items{list-style:none;margin:0;padding:0;}
+  .items li{
+    font-size:13px;
+    line-height:1.55;
+    padding-left:14px;
+    position:relative;
+    color:#3a3d4c;
+    margin-bottom:3px;
+  }
+  .items li::before{
+    content:"·";
+    position:absolute; left:0; top:0;
+    color:var(--gold-deep);
+    font-weight:700;
+  }
+  .hint{
+    margin-top:10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.04em;
+    color:var(--gold-deep);
+    display:flex; align-items:center; gap:5px;
+  }
+  .hint .arrow{display:inline-block; transition:transform .2s ease;}
+  .card.open .hint .arrow{transform:rotate(180deg);}
+  .stamp{
+    position:absolute; top:10px; right:14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    border:2px dashed currentColor;
+    border-radius:50%;
+    width:62px; height:62px;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    transform:rotate(-10deg);
+    mix-blend-mode:multiply;
+    opacity:.88;
+    padding:4px;
+  }
+  .stamp.business{color:var(--stamp-biz);}
+  .stamp.leisure{color:var(--stamp-trip);}
+
+  .card-detail{display:none;}
+  .card.open .card-detail{display:block;}
+  .detail-inner{
+    display:flex; gap:14px;
+    padding:14px 18px 18px;
+    border-top:1px dashed rgba(16,26,48,0.18);
+    background:var(--paper-2);
+  }
+  .detail-img-wrap{
+    flex:0 0 116px; width:116px; height:116px;
+    border-radius:10px; overflow:hidden;
+    background:linear-gradient(135deg,#E4DBC4,#D8CDAE);
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    border:1.5px dashed rgba(176,121,59,0.45);
+  }
+  .code-badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:18px;
+    letter-spacing:.04em;
+    color:var(--gold-deep);
+    text-align:center;
+    line-height:1.3;
+    padding:6px;
+    word-break:break-word;
+  }
+  .detail-text{flex:1; min-width:0; padding-top:2px;}
+  .detail-title{
+    font-family:'Fraunces',serif; font-weight:680; font-size:15px;
+    margin-bottom:5px; color:var(--ink);
+  }
+  .detail-extract{
+    font-size:12.5px; line-height:1.62; color:#3a3d4c; margin:0 0 8px;
+  }
+  .detail-link{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px;
+    color:var(--gold-deep); text-decoration:none; letter-spacing:.03em;
+  }
+  .detail-loading, .detail-error{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px;
+    color:#6b6f80; padding:16px 18px;
+    border-top:1px dashed rgba(16,26,48,0.18);
+    background:var(--paper-2);
+  }
+
+  @media (max-width:560px){
+    .card-top{grid-template-columns:96px 1px 1fr;}
+    .stamp{width:50px;height:50px;font-size:8.5px;top:8px;right:8px;}
+    .stub .code{font-size:16px;}
+    .detail-inner{flex-direction:column;}
+    .detail-img-wrap{width:100%; height:150px;}
+  }
+
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    padding:60px 0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+  }
+
+  footer{
+    border-top:1px solid var(--hair);
+    padding:26px 0 50px;
+    color:var(--muted);
+    font-size:12px;
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero wrap">
+  <div class="eyebrow">PASSPORT &amp; ITINERARY ARCHIVE</div>
+  <h1 class="title">여행과 출장의<br><em>모든 발자취</em></h1>
+  <p class="subtitle">Gmail에서 찾은 항공권, 호텔 예약, 출장 일정을 모아 시간순으로 정리했습니다. 2012년부터 지금까지의 기록입니다.</p>
+  <div class="stats">
+    <div class="stat"><span class="n" id="statTrips">–</span><span class="l">총 여정</span></div>
+    <div class="stat"><span class="n" id="statCountries">–</span><span class="l">방문 국가</span></div>
+    <div class="stat"><span class="n" id="statBiz">–</span><span class="l">출장</span></div>
+    <div class="stat"><span class="n" id="statTrip">–</span><span class="l">여행</span></div>
+  </div>
+</div>
+
+<div class="wrap controls">
+  <div class="row">
+    <div class="chip active" data-filter="all">전체</div>
+    <div class="chip" data-filter="business">출장</div>
+    <div class="chip" data-filter="leisure">여행</div>
+    <div class="chip" data-filter="ota">Priceline·Hotwire</div>
+    <input class="search" id="search" placeholder="도시·국가·호텔 검색…">
+  </div>
+  <div class="years" id="yearNav"></div>
+</div>
+
+<div class="wrap timeline" id="timeline"></div>
+
+<footer>BOARDING PASS ARCHIVE · dr.celee@gmail.com 기준 정리</footer>
+
+<script>
+const TRIPS = [
+{sortDate:'2026-05-27', dateLabel:'2026.05.27 무렵', code:'SJC', city:'Sunnyvale', country:'미국', wiki:'Sunnyvale,_California', title:'실리콘밸리 출장', type:'business', items:['Aloft by Marriott Sunnyvale 숙박']},
+{sortDate:'2026-05-02', dateLabel:'2026.05.02', code:'ICN', city:'인천', country:'대한민국', wiki:'Incheon', title:'대한항공 e-티켓 발권', type:'business', items:['대한항공 e-티켓 확인증 수신']},
+{sortDate:'2026-02-22', dateLabel:'2026.02.22 – 02.27', code:'AUS·SJC', city:'Austin · Milpitas', country:'미국', wiki:'Austin,_Texas', title:'텍사스·실리콘밸리 출장', type:'business', items:['Residence Inn Austin South (02.22–23)','Courtyard by Marriott Milpitas Silicon Valley (02.23–27)']},
+{sortDate:'2026-02-09', dateLabel:'2026.02 무렵', code:'PYG', city:'성남 판교', country:'대한민국', wiki:'Seongnam', title:'판교 숙박', type:'business', items:['GRAVITY JOSUN Seoul Pangyo 예약']},
+{sortDate:'2025-12-24', dateLabel:'2025.12.24', code:'PYG', city:'성남 판교', country:'대한민국', wiki:'Seongnam', title:'판교 숙박', type:'business', items:['GRAVITY JOSUN Seoul Pangyo 예약']},
+{sortDate:'2025-07-25', dateLabel:'2025.07.25', code:'SEL', city:'서울 명동', country:'대한민국', wiki:'Myeong-dong', title:'명동 숙박', type:'leisure', items:['voco Seoul Myeongdong (확인번호 89333716)']},
+{sortDate:'2025-03-07', dateLabel:'2025.03 무렵', code:'SZX', city:'선전(深圳)', country:'중국', wiki:'Shenzhen', title:'선전 출장', type:'business', items:['Shenzhen Marriott Hotel Nanshan 숙박']},
+{sortDate:'2025-02-07', dateLabel:'2025.02 무렵', code:'PYG', city:'성남 판교', country:'대한민국', wiki:'Seongnam', title:'판교 숙박', type:'business', items:['GRAVITY JOSUN Seoul Pangyo 예약']},
+{sortDate:'2025-01-18', dateLabel:'2025.01.18 – 01.23', code:'TSN·ICN', city:'톈진 · 서울', country:'중국·대한민국', wiki:'Tianjin', title:'톈진 출장', type:'business', items:['아시아나 OZ327 ICN→TSN (01.18)','아시아나 OZ328 TSN→ICN (01.23)','Courtyard Tianjin Hongqiao 예약(취소)']},
+{sortDate:'2024-12-27', dateLabel:'2024.12.27 – 2025.01.01', code:'CJU·GMP', city:'제주', country:'대한민국', wiki:'Jeju_Island', title:'제주 가족여행', type:'leisure', items:['아시아나 OZ8951 GMP→CJU (12.27)','아시아나 OZ8944/8946 CJU→GMP (01.01)','Jeju Shinhwa World Shinhwa Resort','Ramada by Wyndham Jeju City Hall']},
+{sortDate:'2024-12-24', dateLabel:'2024.12.24', code:'PYG', city:'성남 판교', country:'대한민국', wiki:'Seongnam', title:'판교 숙박', type:'business', items:['GRAVITY JOSUN Seoul Pangyo 예약']},
+{sortDate:'2024-08-01', dateLabel:'2024.08.01 무렵', code:'PYO', city:'평창', country:'대한민국', wiki:'Pyeongchang_County', title:'평창 여행', type:'leisure', items:['Holiday Inn Alpensia Pyeongchang']},
+{sortDate:'2024-07-28', dateLabel:'2024.07.28 – 07.29', code:'PYO', city:'평창', country:'대한민국', wiki:'Pyeongchang_County', title:'평창 여행', type:'leisure', items:['Ramada Hotel & Suites Gangwon Pyeongchang','HOTEL TOPS 10']},
+{sortDate:'2024-06-18', dateLabel:'2024.06.18 무렵', code:'SOK', city:'속초·양양', country:'대한민국', wiki:'Sokcho', title:'동해안 여행', type:'leisure', items:['Seorak Pine Resort(취소)','HOTEL TOPS 10(대체 예약)']},
+{sortDate:'2024-03-27', dateLabel:'2024.03.27', code:'PUS', city:'부산', country:'대한민국', wiki:'Busan', title:'부산 여행', type:'leisure', items:['Fairfield by Marriott Busan Songdo Beach']},
+{sortDate:'2024-03-08', dateLabel:'2024.03 무렵', code:'PYG', city:'성남 판교', country:'대한민국', wiki:'Seongnam', title:'판교 숙박', type:'business', items:['GRAVITY Seoul Pangyo 예약']},
+{sortDate:'2023-12-24', dateLabel:'2023.12.24', code:'SEL', city:'서울', country:'대한민국', wiki:'Seoul', title:'서울 숙박', type:'business', items:['JW Marriott Hotel Seoul']},
+{sortDate:'2023-07-01', dateLabel:'2023.07.01 – 07.27', code:'CDG', city:'파리', country:'프랑스', wiki:'Paris', title:'파리 출장', type:'business', items:['대한항공 KE901 ICN→CDG (07.01)','대한항공 KE902 CDG→ICN (07.27)']},
+{sortDate:'2023-06-10', dateLabel:'2023.06.10', code:'SJC', city:'San Jose', country:'미국', wiki:'San_Jose,_California', title:'실리콘밸리 출장', type:'business', items:['Residence Inn San Jose Cupertino']},
+{sortDate:'2023-05-26', dateLabel:'2023.05.26', code:'LAX', city:'Los Angeles', country:'미국', wiki:'Los_Angeles', title:'LA 출장', type:'business', items:['Hilton Los Angeles Airport']},
+{sortDate:'2023-05-19', dateLabel:'2023.05.19', code:'SEL', city:'서울', country:'대한민국', wiki:'Seoul', title:'서울 숙박', type:'business', items:['JW Marriott Hotel Seoul']},
+{sortDate:'2023-05-13', dateLabel:'2023.05.13', code:'SJC', city:'San Jose', country:'미국', wiki:'San_Jose,_California', title:'실리콘밸리 출장', type:'business', items:['Residence Inn San Jose Cupertino']},
+{sortDate:'2023-04-16', dateLabel:'2023.04.16', code:'SJC', city:'San Jose', country:'미국', wiki:'San_Jose,_California', title:'실리콘밸리 출장', type:'business', items:['Alaska Airlines 탑승(San Jose행)']},
+{sortDate:'2023-04-10', dateLabel:'2023.04.10', code:'HNL', city:'Honolulu', country:'미국', wiki:'Honolulu', title:'하와이 가족여행', type:'leisure', items:['Alaska Airlines 탑승(Honolulu행) ×2']},
+{sortDate:'2023-03-01', dateLabel:'2023.03 – 05', code:'SJC', city:'Los Gatos', country:'미국', wiki:'Los_Gatos,_California', title:'실리콘밸리 장기 출장', type:'business', items:['Airbnb 장기 숙박 (약 3개월)']},
+{sortDate:'2022-10-22', dateLabel:'2022.10.22 – 10.30', code:'ICN', city:'서울', country:'대한민국', wiki:'Seoul', title:'한국 출장', type:'business', items:['삼성전기 한국 출장 일정']},
+{sortDate:'2022-09-24', dateLabel:'2022.09.24 – 10.02', code:'ICN', city:'서울', country:'대한민국', wiki:'Seoul', title:'한국 출장', type:'business', items:['삼성전기 한국 출장 일정']},
+{sortDate:'2022-11-23', dateLabel:'2022.11.23 – 11.27', code:'LAX', city:'Los Angeles', country:'미국', wiki:'Los_Angeles', title:'추수감사절 가족여행 · 유니버셜 스튜디오', type:'leisure', items:['Sheraton Universal Hotel','The Ritz-Carlton, Los Angeles','JW Marriott LA L.A. LIVE / W Hollywood(대안 예약)']},
+{sortDate:'2022-06-16', dateLabel:'2022.06.16 – 07.10', code:'YNP·GTNP', city:'옐로스톤·그랜드티턴', country:'미국', wiki:'Yellowstone_National_Park', title:'국립공원 로드트립', type:'leisure', items:['Xanterra Yellowstone Lodges','Signal Mountain Lodge(Grand Teton)','Days Inn West Yellowstone','TownePlace Suites Elko','Motel West / Motel 6(트립닷컴)']},
+{sortDate:'2022-06-13', dateLabel:'2022.06.13', code:'ICN', city:'서울', country:'대한민국', wiki:'Seoul', title:'서울 숙박 · 가족 항공권', type:'leisure', items:['InterContinental Seoul COEX','대한항공 e-티켓(가족)']},
+{sortDate:'2022-05-10', dateLabel:'2022.05.10 – 05.18', code:'RDU·ICN', city:'Raleigh · 서울', country:'미국·대한민국', wiki:'Raleigh,_North_Carolina', title:'학회 출장', type:'business', items:['Sheraton Raleigh Hotel','InterContinental Seoul COEX']},
+{sortDate:'2022-05-14', dateLabel:'2022.05.14', code:'MMH', city:'Mammoth', country:'미국', wiki:'Mammoth_Lakes,_California', title:'매머드 스키여행(취소)', type:'leisure', items:['Westin Monache Resort(취소)']},
+{sortDate:'2022-04-11', dateLabel:'2022.04.11', code:'SEA', city:'Seattle', country:'미국', wiki:'Seattle', title:'시애틀 여행', type:'leisure', items:['Alaska Airlines 탑승']},
+{sortDate:'2022-03-22', dateLabel:'2022.03.22', code:'LAX', city:'Los Angeles', country:'미국', wiki:'Los_Angeles', title:'LA 출장', type:'business', items:['The Ritz-Carlton, Los Angeles']},
+{sortDate:'2022-03-14', dateLabel:'2022.03.14', code:'SFO', city:'San Francisco', country:'미국', wiki:'San_Francisco', title:'샌프란시스코 출장', type:'business', items:['The Ritz-Carlton, San Francisco']},
+{sortDate:'2021-12-27', dateLabel:'2021.12.27', code:'EWR-SFO', city:'New York → San Francisco', country:'미국', wiki:'San_Francisco', title:'뉴욕 경유 출장', type:'business', items:['United Airlines UA1545 EWR→SFO']},
+{sortDate:'2021-11-24', dateLabel:'2021.11.24 – 11.27', code:'LAX·LAS', city:'Los Angeles · Las Vegas', country:'미국', wiki:'Los_Angeles', title:'추수감사절 가족여행', type:'leisure', items:['Courtyard LA Monterey Park','Hampton Inn & Suites Ridgecrest','Las Vegas Marriott']},
+{sortDate:'2021-10-02', dateLabel:'2021.10.02 – 10.05', code:'SAN', city:'San Diego', country:'미국', wiki:'San_Diego', title:'샌디에이고 출장', type:'business', items:['TownePlace Suites San Diego Airport/Liberty Station']},
+{sortDate:'2021-06-16', dateLabel:'2021.06.16', code:'SFO', city:'San Francisco', country:'미국', wiki:'San_Francisco', title:'가족 항공편', type:'leisure', items:['가족 항공권 발권(서영임·이지율·이그레이스지효)']},
+{sortDate:'2019-11-22', dateLabel:'2019.11.23', code:'SEL', city:'서울', country:'대한민국', wiki:'Seoul', title:'서울 숙박', type:'business', items:['쉐라톤 서울 디큐브시티']},
+{sortDate:'2019-09-26', dateLabel:'2019.09.26', code:'USA', city:'미국', country:'미국', wiki:'United_States', title:'미국 항공편', type:'business', items:['American Airlines 탑승권 발급']},
+{sortDate:'2019-08-22', dateLabel:'2019.08 무렵', code:'PA', city:'State College', country:'미국', wiki:'State_College,_Pennsylvania', title:'펜실베니아 학회 출장', type:'business', items:['The Nittany Lion Inn, Penn State']},
+{sortDate:'2019-02-13', dateLabel:'2019.02.13 – 02.18', code:'SFO', city:'San Francisco', country:'미국', wiki:'San_Francisco', title:'샌프란시스코 출장', type:'business', items:['대한항공 KE025 ICN→SFO']},
+{sortDate:'2019-01-26', dateLabel:'2019.01.26 – 01.30', code:'DAD', city:'다낭', country:'베트남', wiki:'Da_Nang', title:'다낭 가족여행', type:'leisure', items:['Vinpearl Luxury Da Nang','아시아나 OZ756(가족 4인)']},
+{sortDate:'2018-10-29', dateLabel:'2018.10.29', code:'VCE', city:'베니스', country:'이탈리아', wiki:'Venice', title:'베니스 여행', type:'leisure', items:['아시아나 ICN→VCE']},
+{sortDate:'2018-08-15', dateLabel:'2018.08.15 – 08.20', code:'BKK', city:'방콕', country:'태국', wiki:'Bangkok', title:'방콕 가족여행', type:'leisure', items:['Thai Airways TG689 / TG218(가족 4인)']},
+{sortDate:'2018-02-01', dateLabel:'2018.02.01', code:'MNL', city:'마닐라', country:'필리핀', wiki:'Manila', title:'마닐라 여행', type:'leisure', items:['아시아나 OZ702 MNL→ICN']},
+{sortDate:'2017-08-06', dateLabel:'2017.08.06 – 08.12', code:'KIX', city:'오사카', country:'일본', wiki:'Osaka', title:'오사카 가족여행', type:'leisure', items:['익스피디아 호텔 예약']},
+{sortDate:'2017-04-13', dateLabel:'2017.04.13', code:'IAH', city:'휴스턴', country:'미국', wiki:'Houston', title:'휴스턴 출장', type:'business', items:['Hampton Inn & Suites Houston North']},
+{sortDate:'2016-12-26', dateLabel:'2016.12.26 – 12.29', code:'OKA', city:'오키나와', country:'일본', wiki:'Okinawa_Prefecture', title:'오키나와 가족여행', type:'leisure', items:['Okinawa Miyako Hotel(나하)','Hotel Mahaina Wellness Resort(모토부)']},
+{sortDate:'2016-07-29', dateLabel:'2016.07.29 – 07.30', code:'OIT', city:'유후인', country:'일본', wiki:'Yufuin', title:'유후인 온천여행', type:'leisure', items:['SANKOEN 료칸']},
+{sortDate:'2015-10-03', dateLabel:'2015.10.03 – 10.07', code:'CMH', city:'콜럼버스', country:'미국', wiki:'Columbus,_Ohio', title:'콜럼버스 출장', type:'business', items:['Drury Inn & Suites Columbus']},
+{sortDate:'2015-09-13', dateLabel:'2015.09.13', code:'LAX', city:'Los Angeles', country:'미국', wiki:'Los_Angeles', title:'LA 여행', type:'leisure', platform:['priceline'], items:['Priceline · 호텔 예약(Itinerary #103-682-884-22)','Priceline · Fox Rent-A-Car(LAX)']},
+{sortDate:'2013-08-26', dateLabel:'2013.08.26', code:'NYC', city:'New York City', country:'미국', wiki:'New_York_City', title:'뉴욕 여행', type:'leisure', platform:['hotwire'], items:['Hotwire · Park South Hotel(확인코드 113604115653)']},
+{sortDate:'2013-08-03', dateLabel:'2013.08.03', code:'NJ', city:'Mahwah, NJ', country:'미국', wiki:'Mahwah,_New_Jersey', title:'마와 여행', type:'leisure', platform:['priceline'], items:['Priceline 비딩 낙찰 · Itinerary #153-051-223-93']},
+{sortDate:'2013-07-27', dateLabel:'2013.07.27', code:'IAD', city:'Washington D.C.', country:'미국', wiki:'Washington,_D.C.', title:'워싱턴 DC 여행', type:'leisure', platform:['hotwire'], items:['Hotwire · 워싱턴 호텔 예약(2인)']},
+{sortDate:'2013-07-13', dateLabel:'2013.07.13', code:'PIT', city:'Pittsburgh', country:'미국', wiki:'Pittsburgh', title:'피츠버그 여행', type:'leisure', platform:['priceline'], items:['Priceline · Wyndham Grand Pittsburgh']},
+{sortDate:'2013-07-08', dateLabel:'2013.07 무렵(날짜 미상)', code:'BWI', city:'Baltimore', country:'미국', wiki:'Baltimore', title:'볼티모어 여행', type:'leisure', platform:['priceline'], items:['Priceline · Radisson Plaza Lord Baltimore']},
+{sortDate:'2013-07-07', dateLabel:'2013.07.07 – 07.08', code:'PA', city:'랭커스터', country:'미국', wiki:'Lancaster,_Pennsylvania', title:'랭커스터 여행', type:'leisure', items:['The Canadiana Motor Inn']},
+{sortDate:'2013-07-04', dateLabel:'2013.07.04', code:'PHL', city:'Philadelphia', country:'미국', wiki:'Philadelphia', title:'필라델피아 여행', type:'leisure', platform:['priceline'], items:['Priceline 비딩 낙찰 · Itinerary #147-444-283-94']},
+{sortDate:'2013-06-20', dateLabel:'2013.06.20', code:'POU', city:'Fishkill·Poughkeepsie', country:'미국', wiki:'Poughkeepsie,_New_York', title:'포킵시 여행', type:'leisure', platform:['hotwire'], items:['Hotwire · HYATT house Fishkill/Poughkeepsie(확인코드 HY0024360462)']},
+{sortDate:'2013-05-25', dateLabel:'2013.05.25', code:'MCO', city:'Orlando·Kissimmee', country:'미국', wiki:'Orlando,_Florida', title:'올랜도·디즈니 여행', type:'leisure', platform:['hotwire','priceline'], items:['Hotwire · Baymont Inn & Suites Celebration(확인코드 60699784)','Priceline · 렌터카 예약(Itinerary #130-092-672-90)']},
+{sortDate:'2013-04-01', dateLabel:'2013.03.31 – 04.01 무렵', code:'IAD', city:'Washington D.C.', country:'미국', wiki:'Washington,_D.C.', title:'워싱턴 DC 여행', type:'leisure', platform:['priceline'], items:['Priceline · The Mayflower Renaissance Washington, DC']},
+{sortDate:'2012-11-21', dateLabel:'2012.11.21 – 11.22', code:'PA', city:'King of Prussia', country:'미국', wiki:'King_of_Prussia,_Pennsylvania', title:'King of Prussia 출장', type:'business', items:['Valley Forge Casino Resort']},
+{sortDate:'2012-05-14', dateLabel:'2012.05.14 – 05.16', code:'RDU', city:'Raleigh', country:'미국', wiki:'Raleigh,_North_Carolina', title:'롤리 학회 출장', type:'business', items:['DoubleTree by Hilton Raleigh Brownstone']},
+{sortDate:'2012-04-21', dateLabel:'2012.04.21 – 04.22', code:'YYZ', city:'Toronto', country:'캐나다', wiki:'Toronto', title:'토론토 여행', type:'leisure', platform:['priceline'], items:['Sheraton Centre Toronto Hotel','Priceline 비딩 낙찰 · Itinerary #143-161-663-51']},
+{sortDate:'2012-04-07', dateLabel:'2012.04.07', code:'PHL', city:'Philadelphia', country:'미국', wiki:'Philadelphia', title:'필라델피아 여행', type:'leisure', platform:['priceline'], items:['Priceline 비딩 낙찰 · Itinerary #111-737-433-64']},
+{sortDate:'2012-03-31', dateLabel:'2012.03.31 – 04.01', code:'IAD', city:'Washington D.C.', country:'미국', wiki:'Washington,_D.C.', title:'워싱턴 DC 여행', type:'leisure', platform:['priceline'], items:['Doubletree Washington','Priceline 비딩 낙찰 · Itinerary #138-594-613-49']},
+];
+
+// ---------- stats ----------
+function renderStats(list){
+  const countries = new Set(list.flatMap(t=>t.country.split('·')));
+  document.getElementById('statTrips').textContent = list.length;
+  document.getElementById('statCountries').textContent = countries.size;
+  document.getElementById('statBiz').textContent = list.filter(t=>t.type==='business').length;
+  document.getElementById('statTrip').textContent = list.filter(t=>t.type==='leisure').length;
+}
+renderStats(TRIPS);
+
+// ---------- render ----------
+const timelineEl = document.getElementById('timeline');
+const yearNavEl = document.getElementById('yearNav');
+
+function groupByYear(list){
+  const map = new Map();
+  list.forEach(t=>{
+    const y = t.sortDate.slice(0,4);
+    if(!map.has(y)) map.set(y, []);
+    map.get(y).push(t);
+  });
+  return map;
+}
+
+function cardHTML(t){
+  const stampLabel = t.type === 'business' ? 'BUSINESS' : 'TRIP';
+  const stampClass = t.type;
+  return `
+  <div class="card" data-type="${t.type}" data-wiki="${t.wiki || ''}" data-hay="${(t.city+' '+t.country+' '+t.title+' '+t.items.join(' ')).toLowerCase()}">
+    <div class="card-top">
+      <div class="punch"></div>
+      <div class="punch bottom"></div>
+      <div class="stub">
+        <div class="code">${t.code}</div>
+        <div class="date">${t.dateLabel}</div>
+      </div>
+      <div class="perf"></div>
+      <div class="body">
+        <span class="stamp ${stampClass}">${stampLabel}</span>
+        <div class="place"><span class="city">${t.city}</span><span class="country">${t.country}</span></div>
+        <div class="title2">${t.title}${(t.platform||[]).map(p=>`<span class="plat-tag ${p}">${p==='priceline'?'PRICELINE':'HOTWIRE'}</span>`).join('')}</div>
+        <ul class="items">${t.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <div class="hint"><span class="arrow">▾</span><span class="hint-text" data-default="${t.city} 소개 보기">${t.city} 소개 보기</span></div>
+      </div>
+    </div>
+    <div class="card-detail"></div>
+  </div>`;
+}
+
+function render(){
+  const activeFilter = document.querySelector('.chip.active').dataset.filter;
+  const q = document.getElementById('search').value.trim().toLowerCase();
+
+  let list = TRIPS.filter(t => activeFilter==='all' || (activeFilter==='ota' ? !!t.platform : t.type===activeFilter));
+  if(q){
+    list = list.filter(t => (t.city+' '+t.country+' '+t.title+' '+t.items.join(' ')).toLowerCase().includes(q));
+  }
+
+  if(list.length===0){
+    timelineEl.innerHTML = '<div class="empty">조건에 맞는 여정이 없습니다.</div>';
+    yearNavEl.innerHTML='';
+    return;
+  }
+
+  const grouped = groupByYear(list);
+  const years = Array.from(grouped.keys()); // already sorted desc since TRIPS is desc
+
+  yearNavEl.innerHTML = years.map(y=>`<div class="yearjump" data-y="${y}">${y}</div>`).join('');
+  yearNavEl.querySelectorAll('.yearjump').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const target = document.getElementById('y-'+el.dataset.y);
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  timelineEl.innerHTML = years.map(y=>{
+    const items = grouped.get(y);
+    return `<div class="yearhead" id="y-${y}">
+        <span class="yn">${y}</span>
+        <span class="yc">${items.length}건</span>
+        <span class="line"></span>
+      </div>` + items.map(cardHTML).join('');
+  }).join('');
+}
+
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    render();
+  });
+});
+document.getElementById('search').addEventListener('input', render);
+
+// ---------- city intro (static — no network calls, works reliably offline) ----------
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const CITY_INFO = {
+  'Austin,_Texas': '텍사스의 주도로, 음악과 IT·반도체 산업의 중심지입니다. 삼성전자의 대규모 파운드리 공장이 위치해 출장지로도 자주 찾는 도시예요.',
+  'Baltimore': '메릴랜드 주 최대 도시로, 체서피크만에 면한 항구 도시입니다. 역사적인 인너 하버와 아쿠아리움이 잘 알려져 있어요.',
+  'Bangkok': '태국의 수도로, 화려한 사원과 수상시장, 활기찬 거리 음식 문화가 어우러진 동남아시아의 대표 관광 도시입니다.',
+  'Busan': '대한민국 제2의 도시이자 최대 항구도시로, 해운대·광안리 등의 해변과 부산국제영화제로 유명합니다.',
+  'Columbus,_Ohio': '오하이오 주의 주도로, 오하이오 주립대학교가 위치한 학술·행정 중심 도시입니다.',
+  'Da_Nang': '베트남 중부의 해안 도시로, 미케 비치와 바나힐 등으로 가족 여행객들에게 인기가 많습니다.',
+  'Honolulu': '하와이 주의 주도이자 오아후 섬에 위치하며, 와이키키 비치로 잘 알려진 휴양 도시입니다.',
+  'Houston': '텍사스 주 최대 도시로, 에너지 산업과 NASA 존슨 우주센터가 있는 미국 남부의 경제 중심지입니다.',
+  'Incheon': '대한민국의 관문 도시로, 인천국제공항이 위치해 해외 출입국의 시작점이 되는 곳입니다.',
+  'Jeju_Island': '한국 최대의 화산섬으로, 한라산과 독특한 자연경관 덕분에 국내 대표 휴양지로 꼽힙니다.',
+  'King_of_Prussia,_Pennsylvania': '필라델피아 인근의 소도시로, 미국 동부 최대 규모의 쇼핑몰이 위치해 있습니다.',
+  'Lancaster,_Pennsylvania': '펜실베이니아 주의 소도시로, 아미시 공동체의 전통적인 생활방식을 가까이에서 볼 수 있는 곳입니다.',
+  'Los_Angeles': '캘리포니아 남부의 대도시로, 할리우드와 유니버설 스튜디오 등 영화·엔터테인먼트 산업의 중심지입니다.',
+  'Los_Gatos,_California': '실리콘밸리 남쪽의 작은 도시로, 조용한 분위기와 산타크루즈 산맥 자락의 자연 환경이 특징입니다.',
+  'Mahwah,_New_Jersey': '뉴욕시 인근 뉴저지 주의 교외 지역으로, 기업 오피스가 많은 조용한 주거 도시입니다.',
+  'Mammoth_Lakes,_California': '시에라네바다 산맥에 위치한 캘리포니아의 대표 스키 리조트 마을입니다.',
+  'Manila': '필리핀의 수도로, 스페인 식민지 시절의 유적과 현대적인 도심이 공존하는 도시입니다.',
+  'Myeong-dong': '서울 중구의 대표 번화가로, 쇼핑과 길거리 음식, 화장품 매장이 밀집한 관광 명소입니다.',
+  'New_York_City': '미국 최대 도시로, 맨해튼의 스카이라인과 브로드웨이, 다양한 문화가 공존하는 세계적인 메트로폴리스입니다.',
+  'Okinawa_Prefecture': '일본 최남단의 열도로, 에메랄드빛 바다와 독자적인 류큐 문화를 간직한 휴양지입니다.',
+  'Orlando,_Florida': '플로리다 중부의 도시로, 월트 디즈니 월드와 유니버설 올랜도 등 테마파크의 본고장입니다.',
+  'Osaka': '일본 간사이 지역의 대도시로, 도톤보리 거리와 다코야키 등 먹거리로 유명한 활기찬 도시입니다.',
+  'Paris': '프랑스의 수도로, 에펠탑과 루브르 박물관 등 예술과 낭만의 도시로 손꼽힙니다.',
+  'Philadelphia': '펜실베이니아 주 최대 도시로, 미국 독립선언이 이루어진 역사적인 도시입니다.',
+  'Pittsburgh': '펜실베이니아 주 서부의 도시로, 철강 산업의 중심지였다가 현재는 의료·IT 산업 도시로 변모했습니다.',
+  'Poughkeepsie,_New_York': '뉴욕 주 허드슨 밸리에 위치한 소도시로, 허드슨강을 따라 펼쳐진 풍경이 아름다운 곳입니다.',
+  'Pyeongchang_County': '강원도의 고원 지역으로, 2018년 평창 동계올림픽 개최지이자 스키 리조트로 잘 알려져 있습니다.',
+  'Raleigh,_North_Carolina': '노스캐롤라이나 주의 주도로, 리서치 트라이앵글 파크를 중심으로 한 IT·바이오 산업의 거점입니다.',
+  'San_Diego': '캘리포니아 남부의 해안 도시로, 온화한 기후와 해군 기지, 동물원이 잘 알려져 있습니다.',
+  'San_Francisco': '캘리포니아의 항구 도시로, 금문교와 케이블카, IT 산업의 중심지로 잘 알려져 있습니다.',
+  'San_Jose,_California': '실리콘밸리의 중심 도시로, 수많은 글로벌 IT 기업의 본사가 모여 있는 곳입니다.',
+  'Seattle': '워싱턴 주 최대 도시로, 스타벅스와 아마존 등의 본사가 있는 미국 서북부의 IT 거점입니다.',
+  'Seongnam': '경기도의 도시로, 판교테크노밸리를 중심으로 한 IT 기업 밀집 지역이 있습니다.',
+  'Seoul': '대한민국의 수도로, 전통과 첨단이 공존하는 인구 천만의 대도시입니다.',
+  'Shenzhen': '중국 광둥성의 도시로, 첨단 전자·IT 산업의 중심지로 잘 알려져 있습니다.',
+  'Sokcho': '강원도 동해안의 도시로, 설악산과 해변이 가까워 한국인들이 즐겨 찾는 동해안 여행지입니다.',
+  'State_College,_Pennsylvania': '펜실베이니아 주립대학교(Penn State)가 위치한 대학 도시입니다.',
+  'Sunnyvale,_California': '실리콘밸리에 위치한 도시로, 여러 반도체·IT 기업의 사업장이 모여 있습니다.',
+  'Tianjin': '중국 화북 지역의 항구 도시로, 베이징과 가까운 산업·물류 중심지입니다.',
+  'Toronto': '캐나다 최대 도시로, 다문화적인 분위기와 CN타워로 잘 알려진 온타리오 주의 경제 중심지입니다.',
+  'United_States': '북미에 위치한 연방 국가로, 50개 주로 이루어져 있습니다.',
+  'Venice': '이탈리아 베네토 주의 수상 도시로, 운하와 곤돌라로 유명한 세계적인 관광지입니다.',
+  'Washington,_D.C.': '미국의 수도로, 백악관과 국회의사당 등 주요 연방 정부 기관이 모여 있습니다.',
+  'Yellowstone_National_Park': '미국 최초의 국립공원으로, 간헐천과 야생동물이 가득한 와이오밍 주의 자연 보호구역입니다.',
+  'Yufuin': '일본 규슈 오이타현의 온천 마을로, 료칸과 온천 문화로 잘 알려진 휴양지입니다.',
+};
+
+function displayTitle(wikiTitle){
+  return wikiTitle.replace(/_/g,' ').replace(/,(\S)/g, ', $1');
+}
+
+function loadCityInfo(card){
+  const detailEl = card.querySelector('.card-detail');
+  const wikiTitle = card.dataset.wiki;
+  const code = (card.querySelector('.stub .code') || {}).textContent || '';
+  const desc = CITY_INFO[wikiTitle];
+
+  if(!wikiTitle || !desc){
+    detailEl.innerHTML = '<div class="detail-error">이 여정에는 연결된 도시 소개가 없습니다.</div>';
+    detailEl.dataset.loaded = '1';
+    return;
+  }
+
+  detailEl.innerHTML = `
+    <div class="detail-inner">
+      <div class="detail-img-wrap"><div class="code-badge">${escapeHtml(code.split('·')[0])}</div></div>
+      <div class="detail-text">
+        <div class="detail-title">${escapeHtml(displayTitle(wikiTitle))}</div>
+        <p class="detail-extract">${escapeHtml(desc)}</p>
+        <a class="detail-link" href="https://ko.wikipedia.org/wiki/${encodeURIComponent(wikiTitle)}" target="_blank" rel="noopener">위키백과에서 더 보기 →</a>
+      </div>
+    </div>`;
+  detailEl.dataset.loaded = '1';
+}
+
+timelineEl.addEventListener('click', (e)=>{
+  const top = e.target.closest('.card-top');
+  if(!top) return;
+  const card = top.closest('.card');
+  const isOpen = card.classList.contains('open');
+  card.classList.toggle('open');
+  const hintText = top.querySelector('.hint-text');
+  if(hintText) hintText.textContent = (!isOpen ? '접기' : hintText.dataset.default);
+  if(!isOpen){
+    const detailEl = card.querySelector('.card-detail');
+    if(!detailEl.dataset.loaded) loadCityInfo(card);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
